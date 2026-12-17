@@ -16,6 +16,7 @@ yertle-docs/
 ├── quickstart.mdx         # Quickstart guide
 ├── authentication.mdx     # Authentication guide
 ├── concepts.mdx           # Core concepts (Git-like model)
+├── formatting-text.mdx    # Markdown in descriptions and commit messages
 ├── tools/
 │   └── cli.mdx            # Yertle CLI overview
 ├── api-reference/

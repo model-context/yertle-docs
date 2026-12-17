@@ -42,6 +42,8 @@ Endpoints are organized by resource:
   ambiguous one returns `409`
 - All timestamps are ISO 8601 in UTC
 - Pagination uses `limit` and `offset` query parameters
+- Descriptions and commit message bodies are Markdown, sent and returned as
+  plain strings; see [Formatting text](/formatting-text)
 - Errors follow [RFC 7807 Problem Details](https://datatracker.ietf.org/doc/html/rfc7807) format
 
 ## Reference implementations
