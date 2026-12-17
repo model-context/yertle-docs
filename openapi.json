@@ -1036,7 +1036,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -1089,6 +1090,8 @@
             "required": true,
             "schema": {
               "type": "string",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -1178,7 +1181,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           }
@@ -1276,7 +1280,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           }
@@ -1328,7 +1333,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -1392,7 +1398,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -1445,7 +1452,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -1517,7 +1525,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -1599,7 +1608,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -1661,7 +1671,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -1723,7 +1734,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -1792,6 +1804,49 @@
         }
       }
     },
+    "/nodes/{node_id}": {
+      "get": {
+        "tags": [
+          "nodes"
+        ],
+        "summary": "Locate Node",
+        "description": "Which org a node belongs to, for a client that has only its ID (#586).\n\nThe one node route outside `/orgs/{org_id}/...`. Clients call it once to\nlearn the org, then use the org-scoped routes. Nothing else is mirrored.\n\n- **Full ID:** allowed if the caller is a member of the node's org, or the\n  org is public.\n- **Short ID** (8+ hex characters, see `api/id_prefix.py`): matched\n  against nodes in the caller's own orgs first, and only if none match,\n  against nodes in public orgs (`match_node_prefix`). A public org can't\n  make one of your own short IDs ambiguous.\n- Several matches: 409, listing them. Safe here, unlike in the\n  middleware, because auth has run and every match is in one of the\n  caller's own orgs, or in public ones.\n- Anything else: 404, the same body whatever the reason.\n\nSigned-in callers only. Without a token, use `GET /public/nodes/{id}`.",
+        "operationId": "locate_node_nodes__node_id__get",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeLocationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/orgs/{org_id}/nodes/search": {
       "post": {
         "tags": [
@@ -1807,7 +1862,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           }
@@ -1861,7 +1917,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           }
@@ -1915,7 +1972,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -1942,12 +2000,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer",
-              "description": "Number of commits to return",
-              "default": 50,
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Maximum number of commits to return. Omit for the whole branch.",
               "title": "Limit"
             },
-            "description": "Number of commits to return"
+            "description": "Maximum number of commits to return. Omit for the whole branch."
           },
           {
             "name": "offset",
@@ -2001,7 +2066,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2074,7 +2140,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2145,7 +2212,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2216,7 +2284,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2287,7 +2356,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2380,7 +2450,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2441,7 +2512,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2494,7 +2566,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2565,7 +2638,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2637,7 +2711,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2698,7 +2773,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2796,7 +2872,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2858,7 +2935,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -2920,7 +2998,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -3004,7 +3083,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           }
@@ -3232,7 +3312,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           }
@@ -3276,7 +3357,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           }
@@ -3288,6 +3370,51 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OrgGraphResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/orgs/{org_id}/hierarchy": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Get Public Org Hierarchy",
+        "description": "Anonymous read of a published org's containment hierarchy.\n\nThe same query and response as the member ``GET /orgs/{org_id}/hierarchy``\n(``NodeHierarchyDirectoriesRepository.list_for_org``). Entries carry only\nnode fields and the org ID, so nothing about users is exposed.",
+        "operationId": "get_public_org_hierarchy_public_orgs__org_id__hierarchy_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HierarchyResponse"
                 }
               }
             }
@@ -3320,7 +3447,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -3384,7 +3512,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -3446,7 +3575,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -3517,7 +3647,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -3601,7 +3732,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -3679,6 +3811,78 @@
         }
       }
     },
+    "/public/orgs/{org_id}/nodes/{node_id}/tree/{branch}/commits/{commit_id}": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Get Public Commit Details",
+        "description": "Anonymous read of a commit and the changes it introduced.\n\nThe same response as the authed `.../commits/{commit_id}`, author and\nauthor email included, as the public commit history already lists them:\na published org's history is public the way a public repository's is.\n`{branch}` is not used: a commit belongs to the node, not to one branch.",
+        "operationId": "get_public_commit_details_public_orgs__org_id__nodes__node_id__tree__branch__commits__commit_id__get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
+              "title": "Org Id"
+            }
+          },
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "branch",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Branch"
+            }
+          },
+          {
+            "name": "commit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Commit Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitDetailsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/public/orgs/{org_id}/nodes/{node_id}/tree/{branch}/commits": {
       "get": {
         "tags": [
@@ -3694,7 +3898,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -3721,12 +3926,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer",
-              "description": "Number of commits to return",
-              "default": 50,
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Maximum number of commits to return. Omit for the whole branch.",
               "title": "Limit"
             },
-            "description": "Number of commits to return"
+            "description": "Maximum number of commits to return. Omit for the whole branch."
           },
           {
             "name": "offset",
@@ -3780,7 +3992,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
+              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
+              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
               "title": "Org Id"
             }
           },
@@ -3801,6 +4014,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BranchListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/nodes/{node_id}": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Get Public Node Location",
+        "description": "Which public org a node belongs to (#586). No token needed.\n\nClients then read the node through `/public/orgs/{org_id}/nodes/...`.",
+        "operationId": "get_public_node_location_public_nodes__node_id__get",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeLocationResponse"
                 }
               }
             }
@@ -4277,6 +4533,7 @@
           },
           "description": {
             "type": "string",
+            "maxLength": 10000,
             "title": "Description",
             "description": "Node description",
             "default": ""
@@ -4637,9 +4894,16 @@
             "description": "Total number of commits"
           },
           "limit": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Limit",
-            "description": "Items per page"
+            "description": "The limit asked for; null when the whole branch was"
           },
           "offset": {
             "type": "integer",
@@ -4954,7 +5218,8 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 10000
               },
               {
                 "type": "null"
@@ -5036,7 +5301,8 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 10000
               },
               {
                 "type": "null"
@@ -5077,14 +5343,15 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 10000
               },
               {
                 "type": "null"
               }
             ],
             "title": "Description",
-            "description": "PR description"
+            "description": "PR description, as Markdown"
           },
           "is_draft": {
             "type": "boolean",
@@ -5991,6 +6258,45 @@
         ],
         "title": "NodeListResponse",
         "description": "Response model for paginated node lists."
+      },
+      "NodeLocationResponse": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id",
+            "description": "The node's full ID"
+          },
+          "org_id": {
+            "type": "string",
+            "title": "Org Id",
+            "description": "The ID of the org the node belongs to"
+          },
+          "org_name": {
+            "type": "string",
+            "title": "Org Name",
+            "description": "That org's name"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "The node's title on main (null if it has none)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "org_id",
+          "org_name"
+        ],
+        "title": "NodeLocationResponse",
+        "description": "Where a node lives, from `GET /nodes/{node_id}` (#586).\n\nFor clients that have only a node ID: they learn the org here, then use\nthe usual `/orgs/{org_id}/nodes/{node_id}/...` routes."
       },
       "NodeResponse": {
         "properties": {
@@ -7948,7 +8254,8 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 10000
               },
               {
                 "type": "null"
