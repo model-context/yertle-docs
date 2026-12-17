@@ -103,6 +103,21 @@ yertle nodes search "how do users reach the app" --expand standard
 It also takes `--top-k`, `--tag key=value` (repeatable), `--scope-root`,
 `--dir-prefix`, and `--include-text`.
 
+### Descriptions
+
+`orgs create`, `orgs update`, `nodes create` and `prs create` take a
+description as `--description "<text>"` (`-d`) or, for anything longer than a
+line, `--description-file <path>` (`-F`), where `-` reads stdin:
+
+```bash
+yertle nodes create "Checkout API" --description-file NOTES.md
+yertle orgs update <org-id> -F - < NOTES.md
+```
+
+Descriptions are Markdown. `orgs show`, `nodes show` and `prs show` render
+them in a terminal; piped output and `--format json` carry the stored text.
+See [Formatting text](/formatting-text).
+
 ### Authentication and diagnostics
 
 ```bash

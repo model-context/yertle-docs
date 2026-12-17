@@ -37,7 +37,8 @@ Each node has:
 
 - **Identity** — a stable UUID (its first 8 characters are usually enough, and
   are what URLs and the CLI show) and a human-readable public ID
-- **Content** — title, description, tags, directories
+- **Content** — title, description, tags, directories. The description is
+  Markdown; see [Formatting text](/formatting-text)
 - **Children** — nodes contained inside this node
 - **Connections** — directed edges between child nodes
 - **Visual properties** — positions and sizes for canvas rendering
@@ -116,6 +117,8 @@ A few rules the example follows:
 - **Connections** join two children of this node. Give a new connection an ID starting with `temp-`; the response's `connection_id_mappings` tells you the permanent ID it was assigned. Edges are `top`, `right`, `bottom`, `left` or `center` (the default).
 
 The server creates a new commit, updates the branch pointer, and returns the new `commit_id`.
+
+The first line of `message` is the commit's subject; anything after it is a Markdown body. See [Formatting text](/formatting-text#commit-messages).
 
 ## Tags, directories, connections
 

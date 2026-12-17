@@ -1,0 +1,242 @@
+---
+title: Formatting text
+description: "Markdown in descriptions and commit messages: what is supported, and how to write it from the web app, the CLI and the API."
+---
+
+Descriptions and commit message bodies in Yertle are **Markdown**. The text is stored exactly as you write it, as a plain string in the same field it has always been in. The web app renders it, the CLI renders it in a terminal, and everything else (JSON output, the API) returns the stored text.
+
+## Which fields
+
+| Field | Markdown? |
+|---|---|
+| Organization description | Yes |
+| Node description | Yes |
+| Pull request description | Yes |
+| Commit message | The first line is a plain-text subject; the rest is a Markdown body |
+| Organization name, node title, pull request title, branch name | No. Always plain text |
+
+A description written before this was introduced is still valid: plain text is Markdown with no formatting in it.
+
+## Supported syntax
+
+The dialect is [CommonMark](https://commonmark.org/help/) plus strikethrough, with one change: a single newline is a line break.
+
+| Construct | You write | You get |
+|---|---|---|
+| Bold | `**text**` | **text** |
+| Italic | `*text*` | *text* |
+| Strikethrough | `~~text~~` | ~~text~~ |
+| Link | `[text](https://example.com)` | [text](https://example.com) |
+| Inline code | `` `code` `` | `code` |
+| Heading | `## Heading` | A heading. `#` to `######` set the level |
+| Bulleted list | `- item` | A bullet. Indent two spaces to nest |
+| Numbered list | `1. item` | A numbered item |
+| Blockquote | `> text` | Quoted text |
+| Code block | Three backticks on the lines before and after | Text shown exactly as written, in a fixed-width font |
+| Horizontal rule | `---` on a line of its own | A dividing line |
+| Paragraph break | One blank line | A new paragraph |
+| Line break | A single newline | A new line in the same paragraph |
+
+Other CommonMark spellings of these are read the same way: `*` or `+` for bullets, `__bold__`, `_italic_`, an indented code block, `***` or `___` for a rule. Strikethrough needs two tildes; a single `~` is not formatting.
+
+A description that uses most of it:
+
+````markdown
+## Checkout API
+
+Takes orders from the **web** and *mobile* clients.
+Owned by the payments team.
+
+- Reads from `orders-db`
+- Publishes to the ~~legacy~~ events queue
+  - One topic per region
+
+> Do not call this service from batch jobs.
+
+```
+GET /v1/orders/{id}
+```
+
+---
+
+Runbook: [checkout on-call](https://example.com/runbooks/checkout)
+````
+
+### Line breaks
+
+A single newline starts a new line, the way it does in a GitHub comment:
+
+```markdown
+Line one
+Line two
+```
+
+renders as two lines, not as `Line one Line two`. Leave a blank line to start a new paragraph. Inside a code block, text is always shown as written.
+
+### Horizontal rules
+
+Put `---` on a line of its own, with a blank line above and below it:
+
+```markdown
+First section.
+
+---
+
+Second section.
+```
+
+Without the blank line above, CommonMark reads `---` as an underline that turns the line before it into a heading.
+
+### Links
+
+Only `http://` and `https://` targets become links. A link to anything else, such as `[mail us](mailto:team@example.com)`, is shown as typed. A bare URL is not turned into a link; write it as `[text](https://example.com)`.
+
+## Not supported
+
+| Construct | Example |
+|---|---|
+| Raw HTML | `<b>bold</b>`, `<br>` |
+| Underline | Markdown has none, and `<u>` is HTML |
+| Images | `![diagram](https://example.com/d.png)` |
+| Tables | Rows written with pipes |
+| Task lists | `- [ ] todo` |
+| Footnotes | `[^1]` |
+| Bare-URL autolinks | `https://example.com` on its own |
+
+Unsupported syntax is **shown as typed**. It is never rendered and never dropped: a `<b>` tag appears as the characters `<b>`, an image as its `![...](...)` source, and a table as its rows of pipes.
+
+## Commit messages
+
+A commit message follows the Git convention: a subject line, a blank line, then an optional body.
+
+```text
+Add the retry queue
+
+Failed webhook deliveries now go to `webhook-retry` instead of being dropped.
+
+- Up to **5** attempts, with backoff
+- Dead letters land in `webhook-dlq`
+```
+
+- **The first line is the subject.** It is plain text: a `*` or a `#` in it is that character. Lists of commits and branches show the subject only.
+- **Everything after the first line is the body**, and is Markdown. The web app renders it when you open the commit.
+- A one-line message is a subject with no body.
+
+Commit messages have no length limit.
+
+## From the CLI
+
+`orgs create`, `orgs update`, `nodes create` and `prs create` each take a description two ways. Use `--description` (`-d`) for a single line:
+
+```bash
+yertle orgs update 2c440b7a --description "Everything the **payments** team runs."
+```
+
+Use `--description-file` (`-F`) for anything longer. It reads the description from a file, so the shell never sees its backticks, dollar signs and newlines:
+
+```bash
+yertle nodes create "Checkout API" --description-file NOTES.md
+```
+
+Pass `-` to read from stdin. With a quoted heredoc, the text goes through untouched:
+
+```bash
+yertle prs create 09a802a9 "Add the retry queue" --source retry-queue -F - <<'EOF'
+Moves failed deliveries to `webhook-retry`.
+
+- Up to **5** attempts
+- Costs about $5 a month
+EOF
+```
+
+A few rules:
+
+- Pass `--description` or `--description-file`, not both.
+- The file must be UTF-8 text. Newlines at the end of it are dropped.
+- On `orgs update`, an empty file clears the description, as `--description ''` does.
+- A pull request's description is set when it is opened and cannot be edited afterwards.
+- To change the description of an existing node, edit `state.node.description` in its document and push it with `yertle nodes apply`. See [Yertle CLI](/tools/cli).
+
+A commit message is passed with `--message` (`-m`) on `nodes create` and `nodes apply`. There is no file option for it; quote a multi-line message instead:
+
+```bash
+yertle nodes apply -f node.json -m 'Add the retry queue
+
+Failed deliveries now go to `webhook-retry`.'
+```
+
+### Reading it back
+
+`orgs show`, `nodes show` and `prs show` render the description when they are writing to a terminal. A link prints as its text followed by the URL in parentheses. When the output is piped or redirected, and with `--format json`, you get the stored text unchanged:
+
+```bash
+yertle orgs show 2c440b7a                                 # rendered
+yertle orgs show 2c440b7a --format json | jq -r .description   # the stored Markdown
+```
+
+The CLI has no command that shows a commit's body. `yertle branches list <node-id>` shows the subject of each branch's last commit.
+
+## From the API
+
+Nothing about the request or response shapes changed. A description is a string in the `description` field, and a commit message is a string in `message` (`commit_message` when creating a node). Newlines are `\n`:
+
+```bash
+curl -X POST https://api.yertle.com/orgs \
+  -H "Authorization: Bearer $YERTLE_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Payments",
+    "description": "Everything the **payments** team runs.\n\n- Checkout\n- Billing"
+  }'
+```
+
+| To write | Send |
+|---|---|
+| Organization description | `description` on [Create Organization](/api-reference/organizations/create-organization), or on `PATCH /orgs/{org_id}` |
+| Node description | `description` on [Create Node](/api-reference/nodes/create-node), or `state.node.description` on [Push Node State](/api-reference/nodes/push-node-state) |
+| Pull request description | `description` on [Create Pull Request](/api-reference/pull-requests/create-pull-request) |
+| Commit message | `message` on [Push Node State](/api-reference/nodes/push-node-state), or `commit_message` on [Create Node](/api-reference/nodes/create-node) |
+
+Responses return the text as stored. The API does not render Markdown or strip it; rendering is up to the client.
+
+## In the web app
+
+Description fields and the commit body have a toolbar for bold, italic, strikethrough, links, numbered and bulleted lists, quotes, inline code and code blocks. You can also type the Markdown: `**bold**` becomes bold as you finish it, `- ` at the start of a line starts a list, and `---` on a line of its own makes a rule. **Enter** starts a new paragraph or list item; **Shift+Enter** is a line break within the paragraph.
+
+Where there is no room to render formatting (cards, one-line lists, tooltips), the web app shows the text with the Markdown syntax removed.
+
+### What gets tidied on save
+
+Opening a description and saving it without changing anything leaves it byte for byte as it was. Once you edit it in the web app, the whole description is saved in one consistent spelling, so text written elsewhere can show a diff larger than your edit, once:
+
+- `*` and `+` bullets become `-`; `1)` becomes `1.`; a numbered list is renumbered from its first number.
+- `__bold__` becomes `**bold**` and `_italic_` becomes `*italic*`.
+- A heading underlined with `===` or `---` becomes `#` or `##`.
+- Indented code blocks and `~~~` fences become three-backtick fences.
+- A rule written `***` or `___` becomes `---`.
+- Trailing spaces, repeated blank lines and the final newline are removed; Windows line endings become `\n`.
+- A reference-style link is written inline, and `<https://example.com>` becomes `[https://example.com](https://example.com)`.
+- Backslash escapes and character references that were not needed are dropped: `&amp;` becomes `&`.
+
+Text written through the CLI or the API is never rewritten on the way in.
+
+## Limits
+
+Organization, node and pull request descriptions are limited to **10,000 characters** each. The count is of the stored Markdown, not the visible text, so bolding a word costs four characters. Commit messages are not limited.
+
+A request with a longer description is rejected with `422` and nothing is saved. The error names the field (trimmed here):
+
+```json
+{
+  "detail": [
+    {
+      "type": "string_too_long",
+      "loc": ["body", "description"]
+    }
+  ]
+}
+```
+
+When the description is inside a pushed document, `loc` is `["body", "state"]` and the message names `node.description`.
+
+A node whose description was already longer than the limit can still be read, but cannot be pushed again, for any change, until the description is shortened.
