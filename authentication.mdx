@@ -17,7 +17,7 @@ The `<token>` is your PAT (a string that begins with `yrt_`).
 
 ### Option 1: Generate a PAT in the web app (recommended for API consumers)
 
-1. Sign in at [yertle.com](https://yertle.com) and open your [settings page](https://yertle.com/settings).
+1. Sign in at [yertle.com](https://yertle.com) and open the [Tokens page](https://yertle.com/tokens).
 2. Under **Personal Access Tokens**, click **Create token**, give it a descriptive name (e.g. "my laptop", "CI runner"), and optionally set an expiry.
 3. Copy the token that begins with `yrt_...`. You'll only see it once.
 
@@ -49,7 +49,7 @@ The CLI prompts you to generate a PAT in the web UI, pastes it back, and stores 
 
 ## Token lifetime
 
-**Personal Access Tokens** don't expire unless you set an expiration when creating them. Rotate by creating a new token, updating your scripts/CI, then revoking the old one from the settings page — other tokens are unaffected.
+**Personal Access Tokens** don't expire unless you set an expiration when creating them. Rotate by creating a new token, updating your scripts/CI, then revoking the old one from the Tokens page — other tokens are unaffected.
 
 ## Errors
 
@@ -58,7 +58,7 @@ The CLI prompts you to generate a PAT in the web UI, pastes it back, and stores 
 | **401 Unauthorized** | Token missing, invalid, revoked, or expired |
 | **403 Forbidden** | Token valid but you lack permission for this resource |
 
-When you receive a 401, verify the token hasn't been revoked in the settings page. Generate a new PAT if needed.
+When you receive a 401, verify the token hasn't been revoked on the Tokens page. Generate a new PAT if needed.
 
 ## Permissions and roles
 
