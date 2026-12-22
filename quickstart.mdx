@@ -111,7 +111,7 @@ You get the node exactly as it is stored, plus read-only context (trimmed here t
 
 - **`state`** is what [push](/api-reference/nodes/push-node-state) takes. To change the node, edit `state` and send it back with `expected_head_commit`; if someone pushed in between, you get `409` instead of overwriting their work.
 - **Fields starting with `_`** (a child's `_title`, its `_snapshot_commit_id`) and everything in **`status`** are read-only context. Push ignores them, so you can send the document back without stripping them.
-- **At a commit**, `GET .../tree/{branch}/commits/{commit_id}/tree` returns the same shape without `expected_head_commit`: a historical read, not something to push.
+- **At a commit**, `GET .../nodes/{node_id}/commits/{commit_id}/tree` returns the same shape without `expected_head_commit`: a historical read, not something to push.
 
 ## Prefer Python?
 
