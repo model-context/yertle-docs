@@ -1963,7 +1963,7 @@
           "node-history"
         ],
         "summary": "Get Commits By Branch",
-        "description": "Get commit history for a node at a specific branch.\n\nThis endpoint matches the frontend's expected URL pattern:\n/orgs/{org_id}/nodes/{node_id}/tree/{branch}/commits",
+        "description": "Get commit history for a node at a specific branch.\n\nThis endpoint matches the frontend's expected URL pattern:\n/orgs/{org_id}/nodes/{node_id}/tree/{branch}/commits\n\n404 when the node has no branch of that name.",
         "operationId": "get_commits_by_branch_orgs__org_id__nodes__node_id__tree__branch__commits_get",
         "parameters": [
           {
@@ -2025,80 +2025,6 @@
               "title": "Offset"
             },
             "description": "Number of commits to skip"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommitHistoryResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/orgs/{org_id}/nodes/{node_id}/history": {
-      "get": {
-        "tags": [
-          "node-history"
-        ],
-        "summary": "Get Node History",
-        "description": "Get commit history for a node.",
-        "operationId": "get_node_history_orgs__org_id__nodes__node_id__history_get",
-        "parameters": [
-          {
-            "name": "org_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-fA-F][0-9a-fA-F-]{7,35}$",
-              "description": "Organization ID: the full UUID, or a unique prefix of at least 8 hex characters.",
-              "title": "Org Id"
-            }
-          },
-          {
-            "name": "node_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Node Id"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 20,
-              "title": "Limit"
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 0,
-              "title": "Offset"
-            }
           }
         ],
         "responses": {

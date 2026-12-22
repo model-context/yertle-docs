@@ -90,7 +90,6 @@
         "group": "Node History",
         "pages": [
           "api-reference/node-history/get-commits-by-branch",
-          "api-reference/node-history/get-node-history",
           "api-reference/node-history/get-commit-details",
           "api-reference/node-history/get-node-diff",
           "api-reference/node-history/get-tree-document-at-commit",
