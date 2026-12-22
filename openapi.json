@@ -2051,14 +2051,14 @@
         }
       }
     },
-    "/orgs/{org_id}/nodes/{node_id}/tree/{branch}/commits/{commit_id}": {
+    "/orgs/{org_id}/nodes/{node_id}/commits/{commit_id}": {
       "get": {
         "tags": [
           "node-history"
         ],
         "summary": "Get Commit Details",
         "description": "Get detailed information about a specific commit including changes.\n\nSimilar to 'git show <commit>' - returns commit metadata plus the\nchanges introduced by this commit compared to its parent.",
-        "operationId": "get_commit_details_orgs__org_id__nodes__node_id__tree__branch__commits__commit_id__get",
+        "operationId": "get_commit_details_orgs__org_id__nodes__node_id__commits__commit_id__get",
         "parameters": [
           {
             "name": "org_id",
@@ -2078,15 +2078,6 @@
             "schema": {
               "type": "string",
               "title": "Node Id"
-            }
-          },
-          {
-            "name": "branch",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Branch"
             }
           },
           {
@@ -2195,14 +2186,14 @@
         }
       }
     },
-    "/orgs/{org_id}/nodes/{node_id}/tree/{branch}/commits/{commit_id}/tree": {
+    "/orgs/{org_id}/nodes/{node_id}/commits/{commit_id}/tree": {
       "get": {
         "tags": [
           "node-history"
         ],
         "summary": "Get Tree Document At Commit",
-        "description": "A node's tree document as it was at a commit. Read-only.\n\nThe same document `GET .../tree/{branch}` returned while this commit was\nthe head, without `expected_head_commit`: push rejects it, so history\ncan't be pushed back by accident. `status.commit_id` names the commit.\n`status` (parents, ingress/egress) and the `_title` annotations are\ncurrent, not historical. `{branch}` is not used: a commit belongs to the\nnode, not to one branch.",
-        "operationId": "get_tree_document_at_commit_orgs__org_id__nodes__node_id__tree__branch__commits__commit_id__tree_get",
+        "description": "A node's tree document as it was at a commit. Read-only.\n\nThe same document `GET .../tree/{branch}` returned while this commit was\nthe head, without `expected_head_commit`: push rejects it, so history\ncan't be pushed back by accident. `status.commit_id` names the commit.\n`status` (parents, ingress/egress) and the `_title` annotations are\ncurrent, not historical. There is no `{branch}` in the path: a commit\nbelongs to the node, not to one branch.",
+        "operationId": "get_tree_document_at_commit_orgs__org_id__nodes__node_id__commits__commit_id__tree_get",
         "parameters": [
           {
             "name": "org_id",
@@ -2222,15 +2213,6 @@
             "schema": {
               "type": "string",
               "title": "Node Id"
-            }
-          },
-          {
-            "name": "branch",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Branch"
             }
           },
           {
@@ -2267,14 +2249,14 @@
         }
       }
     },
-    "/orgs/{org_id}/nodes/{node_id}/tree/{branch}/commits/{commit_id}/canvas": {
+    "/orgs/{org_id}/nodes/{node_id}/commits/{commit_id}/canvas": {
       "get": {
         "tags": [
           "node-history"
         ],
         "summary": "Get Canvas State At Commit",
         "description": "Get canvas state for a node at a specific historical commit with flat structure.\n\nReturns a flat dictionary where keys are node IDs and values are complete\nstate objects. The parent node's child_nodes field contains only child node\nIDs (not nested objects). Each child node gets its own entry in the dictionary.\n\nThis endpoint is used for viewing historical canvas states - the canvas as it\nexisted at a specific point in time.\n\nQuery params:\n    resolve_children: \"latest\" (default) shows children at their current main HEAD.\n                      \"snapshot\" shows children as they were when this commit was pushed.\n    include_related: \"slim\" (default) leaves parents/ingress/egress as stubs.\n                     \"full\" also adds each related node as its own top-level entry\n                     (parents from main; ingress/egress are typically empty for\n                     non-main commit-history reads) and rewrites the root's\n                     parent_nodes to a list of UUIDs.",
-        "operationId": "get_canvas_state_at_commit_orgs__org_id__nodes__node_id__tree__branch__commits__commit_id__canvas_get",
+        "operationId": "get_canvas_state_at_commit_orgs__org_id__nodes__node_id__commits__commit_id__canvas_get",
         "parameters": [
           {
             "name": "org_id",
@@ -2294,15 +2276,6 @@
             "schema": {
               "type": "string",
               "title": "Node Id"
-            }
-          },
-          {
-            "name": "branch",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Branch"
             }
           },
           {
@@ -3486,14 +3459,14 @@
         }
       }
     },
-    "/public/orgs/{org_id}/nodes/{node_id}/tree/{branch}/commits/{commit_id}/tree": {
+    "/public/orgs/{org_id}/nodes/{node_id}/commits/{commit_id}/tree": {
       "get": {
         "tags": [
           "public"
         ],
         "summary": "Get Public Tree Document At Commit",
         "description": "Anonymous read of a node's tree document at a commit. Read-only.\n\nThe same document as the authed `.../commits/{commit_id}/tree`.",
-        "operationId": "get_public_tree_document_at_commit_public_orgs__org_id__nodes__node_id__tree__branch__commits__commit_id__tree_get",
+        "operationId": "get_public_tree_document_at_commit_public_orgs__org_id__nodes__node_id__commits__commit_id__tree_get",
         "parameters": [
           {
             "name": "org_id",
@@ -3513,15 +3486,6 @@
             "schema": {
               "type": "string",
               "title": "Node Id"
-            }
-          },
-          {
-            "name": "branch",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Branch"
             }
           },
           {
@@ -3643,14 +3607,14 @@
         }
       }
     },
-    "/public/orgs/{org_id}/nodes/{node_id}/tree/{branch}/commits/{commit_id}/canvas": {
+    "/public/orgs/{org_id}/nodes/{node_id}/commits/{commit_id}/canvas": {
       "get": {
         "tags": [
           "public"
         ],
         "summary": "Get Public Canvas State At Commit",
         "description": "Anonymous read of canvas state at a specific commit (historical).",
-        "operationId": "get_public_canvas_state_at_commit_public_orgs__org_id__nodes__node_id__tree__branch__commits__commit_id__canvas_get",
+        "operationId": "get_public_canvas_state_at_commit_public_orgs__org_id__nodes__node_id__commits__commit_id__canvas_get",
         "parameters": [
           {
             "name": "org_id",
@@ -3670,15 +3634,6 @@
             "schema": {
               "type": "string",
               "title": "Node Id"
-            }
-          },
-          {
-            "name": "branch",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Branch"
             }
           },
           {
@@ -3737,14 +3692,14 @@
         }
       }
     },
-    "/public/orgs/{org_id}/nodes/{node_id}/tree/{branch}/commits/{commit_id}": {
+    "/public/orgs/{org_id}/nodes/{node_id}/commits/{commit_id}": {
       "get": {
         "tags": [
           "public"
         ],
         "summary": "Get Public Commit Details",
-        "description": "Anonymous read of a commit and the changes it introduced.\n\nThe same response as the authed `.../commits/{commit_id}`, author and\nauthor email included, as the public commit history already lists them:\na published org's history is public the way a public repository's is.\n`{branch}` is not used: a commit belongs to the node, not to one branch.",
-        "operationId": "get_public_commit_details_public_orgs__org_id__nodes__node_id__tree__branch__commits__commit_id__get",
+        "description": "Anonymous read of a commit and the changes it introduced.\n\nThe same response as the authed `.../commits/{commit_id}`, author and\nauthor email included, as the public commit history already lists them:\na published org's history is public the way a public repository's is.",
+        "operationId": "get_public_commit_details_public_orgs__org_id__nodes__node_id__commits__commit_id__get",
         "parameters": [
           {
             "name": "org_id",
@@ -3764,15 +3719,6 @@
             "schema": {
               "type": "string",
               "title": "Node Id"
-            }
-          },
-          {
-            "name": "branch",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Branch"
             }
           },
           {
